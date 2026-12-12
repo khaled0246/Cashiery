@@ -161,6 +161,85 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
     }
   }
 
+  /// تسجيل مصروف نقدي من داخل الوردية (يُخصم تلقائيًا من «المتوقع في الدرج»).
+  Future<void> _addExpense() async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+    final currency = ref.read(currencyProvider);
+    final categories = await ref.read(expenseRepoProvider).categories();
+    if (!mounted) return;
+    if (categories.isEmpty) {
+      showSnack(context, 'لا توجد تصنيفات مصروفات', error: true);
+      return;
+    }
+    final amount = TextEditingController();
+    final note = TextEditingController();
+    var categoryId = categories.first.id;
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('مصروف نقدي من الدرج'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<int>(
+                value: categoryId,
+                decoration: const InputDecoration(labelText: 'التصنيف'),
+                items: categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                onChanged: (v) => setState(() => categoryId = v ?? categoryId),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: amount,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                decoration: InputDecoration(
+                  labelText: 'المبلغ',
+                  suffixText: Formatters.currencySymbols[currency],
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: note,
+                decoration: const InputDecoration(labelText: 'ملاحظة (اختياري)'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () async {
+                try {
+                  final m = Money.parse(amount.text);
+                  if (!m.isPositive) throw ArgumentError('أدخل مبلغًا صحيحًا');
+                  await ref.read(expenseRepoProvider).create(
+                        categoryId: categoryId,
+                        amount: m,
+                        user: user,
+                        note: note.text.trim().isEmpty ? null : note.text.trim(),
+                      );
+                  if (ctx.mounted) Navigator.pop(ctx, true);
+                } catch (e) {
+                  if (ctx.mounted) showSnack(ctx, '$e', error: true);
+                }
+              },
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok == true) {
+      await _loadCash();
+      ref.invalidate(dashboardProvider);
+      ref.invalidate(reportExpensesProvider);
+      if (mounted) showSnack(context, 'تم تسجيل المصروف وخصمه من الدرج ✓', success: true);
+    }
+  }
+
   Widget _row(String label, String value, {bool bold = false}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(
@@ -245,6 +324,19 @@ class _ShiftsScreenState extends ConsumerState<ShiftsScreen> {
                   const SizedBox(height: 14),
                   Row(
                     children: [
+                      // مصروف نقدي من الدرج (إيجار عربة، نقل، …) يُخصم من المتوقع فورًا
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white38),
+                          ),
+                          onPressed: _addExpense,
+                          icon: const Icon(Icons.payments_outlined, size: 18),
+                          label: const Text('مصروف نقدي'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: FilledButton.icon(
                           style: FilledButton.styleFrom(backgroundColor: Colors.white.withOpacity(0.18)),

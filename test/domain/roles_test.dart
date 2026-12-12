@@ -1,5 +1,6 @@
 import 'package:cashiery/core/utils/money.dart';
 import 'package:cashiery/domain/entities/models.dart';
+import 'package:cashiery/domain/usecases/sale_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// اختبارات الصلاحيات: ما يراه/يفعله كل دور.
@@ -46,6 +47,60 @@ void main() {
       expect(UserRole.fromName('owner'), UserRole.owner);
       expect(UserRole.fromName('unknown-role'), UserRole.cashier);
       expect(UserRole.fromName(''), UserRole.cashier);
+    });
+  });
+
+  group('الحد الأقصى للمبلغ المدفوع (paidToRecord)', () {
+    /// نفس السلوك المستخدم في checkout_sheet: لا يُسجَّل مدفوع أكبر من الإجمالي.
+    Money toRecord(CartTotals totals, Money paid) => paid.min(totals.total);
+
+    CartTotals cart({int price = 10000, int qty = 1000}) => SaleCalculator.compute(
+          lines: [
+            CartLine(
+              product: Product(
+                id: 1,
+                name: 'منتج',
+                costPrice: const Money(6000),
+                salePrice: Money(price),
+                stockQty: const Qty(10000),
+              ),
+              qty: Qty(qty),
+              unitPrice: Money(price),
+            ),
+          ],
+        );
+
+    test('دفع زائد عن الإجمالي يُقصّ إلى الإجمالي', () {
+      final t = cart();
+      expect(toRecord(t, const Money(50000)).cents, t.total.cents);
+    });
+
+    test('دفع أقل يُحفظ كما هو ويظهر متبقي', () {
+      final t = cart();
+      final paid = toRecord(t, const Money(4000));
+      expect(paid.cents, 4000);
+      final withPaid = SaleCalculator.compute(
+        lines: [
+          CartLine(
+            product: Product(
+              id: 1,
+              name: 'منتج',
+              costPrice: const Money(6000),
+              salePrice: const Money(10000),
+              stockQty: const Qty(10000),
+            ),
+            qty: const Qty(1000),
+            unitPrice: const Money(10000),
+          ),
+        ],
+        paid: paid,
+      );
+      expect(withPaid.due.cents, withPaid.total.cents - 4000);
+    });
+
+    test('الدفع عند الاستلام (credit) لا يُسجَّل مدفوع', () {
+      final t = cart();
+      expect(toRecord(t, const Money.zero()).cents, 0);
     });
   });
 
