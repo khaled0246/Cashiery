@@ -9,30 +9,30 @@ allprojects {
 
 rootProject.buildDir = "../build"
 
-subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
-    project.evaluationDependsOn(":app")
-}
-
-// الإضافات تأتي بإعداداتها الخاصة (compileSdk قديم) — نوحّدها هنا:
-// - compileSdk 35 مطلوب لأن موارد بعض المكتبات (مثل printing) تستخدم
-//   سمات أندرويد حديثة (attr/lStar) لا تُحلّ مع SDK أقدم.
+// توحيد إعدادات الإضافات:
+// - compileSdk 35 مطلوب لأن موارد بعض المكتبات (مثل printing) تستخدم سمات
+//   أندرويد حديثة (attr/lStar) لا تُحلّ مع SDK أقدم فتظهر رسالة
+//   "AAPT: error: resource android:attr/lStar not found".
 // - NDK 27 هو الأعلى المطلوب من الإضافات (متوافق للخلف).
-def unifiedCompileSdk = 35
-def unifiedNdkVersion = "27.0.12077973"
-
+// يُسجَّل afterEvaluate قبل evaluationDependsOn(:app) لتفادي
+// "Cannot run Project.afterEvaluate(Closure) when the project is already evaluated".
 subprojects { sub ->
+    sub.buildDir = "${rootProject.buildDir}/${sub.name}"
+
     sub.afterEvaluate {
         if (sub.hasProperty('android')) {
             def ext = sub.android
             try {
-                ext.compileSdk = unifiedCompileSdk
+                ext.compileSdk = 35
             } catch (Exception ignored) {
-                ext.compileSdkVersion(unifiedCompileSdk)
+                ext.compileSdkVersion(35)
             }
-            ext.ndkVersion = unifiedNdkVersion
+            ext.ndkVersion = "27.0.12077973"
         }
     }
+
+    // :app يُقيَّم أولًا حتى تعتمد عليه بقية الإضافات في مسار البناء
+    sub.evaluationDependsOn(":app")
 }
 
 tasks.register("clean", Delete) {
