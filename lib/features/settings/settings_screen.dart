@@ -67,7 +67,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       whatsappTemplate: _whatsappTemplate.text,
       defaultCountryCode: _countryCode.text.trim().replaceAll('+', ''),
     );
-    await ref.read(storeSettingsProvider.notifier).update((_) => updated);
+    await ref.read(storeSettingsProvider.notifier).updateSettings((_) => updated);
     if (mounted) {
       setState(() => _dirty = false);
       showSnack(context, 'تم حفظ الإعدادات ✓', success: true);
@@ -144,7 +144,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged: (v) {
               if (v == null) return;
               setState(() => _dirty = true);
-              ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(currency: v));
+              ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(currency: v));
               setState(() => _draft = _draft.copyWith(currency: v));
             },
           ),
@@ -156,7 +156,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             value: settings.taxEnabled,
             onChanged: (v) {
               setState(() => _dirty = true);
-              ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(taxEnabled: v));
+              ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(taxEnabled: v));
               setState(() => _draft = _draft.copyWith(taxEnabled: v));
             },
           ),
@@ -174,7 +174,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               value: settings.taxInclusive,
               onChanged: (v) {
                 setState(() => _dirty = true);
-                ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(taxInclusive: v));
+                ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(taxInclusive: v));
               },
             ),
           ],
@@ -219,7 +219,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged: (v) {
               if (v == null) return;
               setState(() => _dirty = true);
-              ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(invoiceSendMode: v));
+              ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(invoiceSendMode: v));
             },
           ),
           const SizedBox(height: 10),
@@ -244,7 +244,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
             selected: {settings.language},
             onSelectionChanged: (v) {
-              ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(language: v.first));
+              ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(language: v.first));
             },
           ),
           const SizedBox(height: 12),
@@ -256,7 +256,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
             selected: {settings.themeMode},
             onSelectionChanged: (v) {
-              ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(themeMode: v.first));
+              ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(themeMode: v.first));
             },
           ),
           const SizedBox(height: 14),
@@ -268,7 +268,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             subtitle: const Text('غير مستحسن — يسمح بالبيع بدون مخزون لكل المنتجات', style: TextStyle(fontSize: 11)),
             value: settings.allowNegativeStock,
             onChanged: (v) {
-              ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(allowNegativeStock: v));
+              ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(allowNegativeStock: v));
             },
           ),
           SwitchListTile(
@@ -277,7 +277,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             subtitle: const Text('تشفير أرقام الهواتف والملاحظات', style: TextStyle(fontSize: 11)),
             value: settings.encryptSensitive,
             onChanged: (v) {
-              ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(encryptSensitive: v));
+              ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(encryptSensitive: v));
             },
           ),
           SwitchListTile(
@@ -286,7 +286,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             subtitle: const Text('نسخة محلية عند فتح التطبيق مرة يوميًا', style: TextStyle(fontSize: 11)),
             value: settings.autoBackup,
             onChanged: (v) {
-              ref.read(storeSettingsProvider.notifier).update((x) => x.copyWith(autoBackup: v));
+              ref.read(storeSettingsProvider.notifier).updateSettings((x) => x.copyWith(autoBackup: v));
             },
           ),
 

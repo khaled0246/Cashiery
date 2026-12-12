@@ -309,7 +309,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                     ),
                   ],
                 ),
-                if (_total - _paid > const Money(0))
+                if ((_total - _paid).isPositive)
                   Row(
                     children: [
                       const Text('المتبقي (دين للمورد)', style: TextStyle(fontSize: 12.5)),

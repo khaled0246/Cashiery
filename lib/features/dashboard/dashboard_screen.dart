@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/money.dart';
 import '../../core/widgets.dart';
 import '../../domain/entities/models.dart';
 import '../../domain/usecases/analytics.dart';

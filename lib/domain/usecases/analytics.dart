@@ -35,9 +35,11 @@ class PeriodStats {
     required this.averageInvoice,
   });
 
-  static const PeriodStats empty = PeriodStats(
-    from: null_,
-    to: null_,
+  /// إحصاءات فارغة (بداية حقبة زمنية كقيمة محايدة).
+  /// ملاحظة: `static final` لأن DateTime ليس const.
+  static final PeriodStats empty = PeriodStats(
+    from: DateTime.fromMillisecondsSinceEpoch(0),
+    to: DateTime.fromMillisecondsSinceEpoch(0),
     sales: Money.zero(),
     salesWithTax: Money.zero(),
     returns: Money.zero(),
@@ -50,7 +52,6 @@ class PeriodStats {
     averageInvoice: Money.zero(),
   );
 
-  static final DateTime null_ = DateTime.fromMillisecondsSinceEpoch(0);
 }
 
 /// فئة لتحليل المبيعات على مستوى المنتجات.

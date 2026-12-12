@@ -316,7 +316,8 @@ class Discount {
   const Discount.amount(int cents)
       : type = DiscountType.amount,
         value = cents;
-  const Discount.percent(num percent)
+  /// خصم بنسبة مئوية — ليس `const` لأن النسبة تُخزَّن ×10 كعدد صحيح.
+  Discount.percent(num percent)
       : type = DiscountType.percent,
         value = (percent * 10).round();
   const Discount.none()

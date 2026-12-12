@@ -177,7 +177,7 @@ class ReceiptRenderer {
           final h = p2.spaceBefore + (right.height > left.height ? right.height : left.height) + p2.spaceAfter;
           measured.add(_Measured(p2, h, [right, left]));
           totalHeight += h;
-        case ItemRowBlock():
+        case final ItemRowBlock it:
           final name = tp(it.name, it.fontSize, FontWeight.w700, TextAlign.right, maxWidth: innerWidth * 0.46);
           final qty = tp(it.qty, it.fontSize, FontWeight.w400, TextAlign.center, maxWidth: innerWidth * 0.12);
           final price = tp(it.price, it.fontSize, FontWeight.w400, TextAlign.center, maxWidth: innerWidth * 0.20);

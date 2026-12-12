@@ -58,7 +58,10 @@ class StoreSettingsNotifier extends AsyncNotifier<StoreSettings> {
   @override
   Future<StoreSettings> build() => ref.watch(settingsRepoProvider).load();
 
-  Future<void> update(StoreSettings Function(StoreSettings) mutate) async {
+  /// تعديل الإعدادات وحفظها ثم تحديث الحالة.
+  /// الاسم `mutate` مختلف عن `AsyncNotifier.update` الموروث عن قصد، لذا ننادي
+  /// الدالة باسم `updateSettings` من الشاشات.
+  Future<void> updateSettings(StoreSettings Function(StoreSettings) mutate) async {
     final current = state.valueOrNull ?? StoreSettings.defaults;
     final next = mutate(current);
     await ref.read(settingsRepoProvider).save(next);

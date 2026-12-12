@@ -1,7 +1,6 @@
 /// الهيكل الرئيسي: شريط تنقل سفلي (5 تبويبات) + حفظ الحالة بين التبويبات.
 library;
 
-import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

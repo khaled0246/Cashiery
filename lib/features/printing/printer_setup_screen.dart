@@ -49,10 +49,10 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
     });
     try {
       await _sub?.cancel();
-      await printer.ensureAvailable();
+      await printer.checkAvailability();
       await Future<void>.delayed(const Duration(milliseconds: 100));
       if (!mounted) return;
-      _sub = printer.discover(const Duration(seconds: 10)).listen(
+      _sub = printer.discover(timeout: const Duration(seconds: 10)).listen(
         (devices) {
           if (!mounted) return;
           // الأقوى إشارة أولًا
@@ -91,7 +91,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
       await printer.connect(device);
       await printer.stopScan();
       // حفظ آخر طابعة في الإعدادات
-      await ref.read(storeSettingsProvider.notifier).update((s) => s.copyWith(
+      await ref.read(storeSettingsProvider.notifier).updateSettings((s) => s.copyWith(
             lastPrinterId: device.id,
             lastPrinterName: device.name,
           ));
@@ -151,7 +151,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
             ),
             child: Row(
               children: [
-                Icon(connected != null ? Icons.print_connected_rounded : Icons.print_disabled_rounded,
+                Icon(connected != null ? Icons.print_rounded : Icons.print_disabled_rounded,
                     color: connected != null ? AppColors.success : AppColors.warning, size: 30),
                 const SizedBox(width: 12),
                 Expanded(

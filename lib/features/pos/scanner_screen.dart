@@ -248,7 +248,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
             child: MobileScanner(
               controller: _controller,
               onDetect: _onDetect,
-              errorBuilder: (context, error) => _CameraError(error: error),
+              errorBuilder: (context, error, child) => _CameraError(error: error),
             ),
           ),
           // إطار المسح

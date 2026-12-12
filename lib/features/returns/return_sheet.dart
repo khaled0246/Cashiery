@@ -68,7 +68,7 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
     if (sale == null) return const Money.zero();
     var sum = 0;
     for (final item in sale.items) {
-      final q = _qty[item.id] ?? 0;
+      final q = _qty[item.id ?? 0] ?? 0;
       if (q <= 0) continue;
       sum += (item.total.cents * q / item.qty.milli).round();
     }
@@ -144,7 +144,8 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
                       style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
                   const SizedBox(height: 8),
                   ...sale.items.map((item) {
-                    final q = _qty[item.id] ?? 0;
+                    final itemId = item.id ?? 0;
+                    final q = _qty[itemId] ?? 0;
                     final maxQty = _returnedMilli(item);
                     return Container(
                       margin: const EdgeInsets.only(bottom: 8),
@@ -174,7 +175,7 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
                             children: [
                               _StepBtn(
                                 icon: Icons.remove_rounded,
-                                onTap: () => setState(() => _qty[item.id] = (q - (q >= 1000 ? 1000 : q)).clamp(0, maxQty)),
+                                onTap: () => setState(() => _qty[itemId] = (q - (q >= 1000 ? 1000 : q)).clamp(0, maxQty)),
                               ),
                               Container(
                                 width: 70,
@@ -185,12 +186,12 @@ class _ReturnSheetState extends ConsumerState<ReturnSheet> {
                                 icon: Icons.add_rounded,
                                 onTap: () => setState(() {
                                   final next = q == 0 ? (1000 > maxQty ? maxQty : 1000) : q + 1000;
-                                  _qty[item.id] = next.clamp(0, maxQty);
+                                  _qty[itemId] = next.clamp(0, maxQty);
                                 }),
                               ),
                               const SizedBox(width: 8),
                               TextButton(
-                                onPressed: () => setState(() => _qty[item.id] = maxQty),
+                                onPressed: () => setState(() => _qty[itemId] = maxQty),
                                 child: const Text('الكل', style: TextStyle(fontSize: 11.5)),
                               ),
                               const Spacer(),

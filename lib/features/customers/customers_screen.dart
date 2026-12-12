@@ -1,7 +1,6 @@
 /// شاشة العملاء: قائمة + مديونيات + بحث + إضافة سريعة.
 library;
 
-import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

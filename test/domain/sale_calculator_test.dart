@@ -59,7 +59,7 @@ void main() {
 
     test('خصم نسبة على البند', () {
       final t = SaleCalculator.compute(lines: [
-        _line(_product(), qty: 2, discount: const Discount.percent(10)),
+        _line(_product(), qty: 2, discount: Discount.percent(10)),
       ]);
       expect(t.itemsGross.cents, 1000);
       expect(t.itemsDiscount.cents, 100);
@@ -77,7 +77,7 @@ void main() {
 
     test('خصم على الفاتورة (مبلغ) يُخصم بعد خصوم البنود', () {
       final t = SaleCalculator.compute(
-        lines: [_line(_product(), qty: 2, discount: const Discount.percent(10))],
+        lines: [_line(_product(), qty: 2, discount: Discount.percent(10))],
         invoiceDiscount: const Discount.amount(50),
       );
       expect(t.itemsNet.cents, 900);
@@ -89,7 +89,7 @@ void main() {
     test('خصم على الفاتورة (نسبة)', () {
       final t = SaleCalculator.compute(
         lines: [_line(_product(), qty: 4)],
-        invoiceDiscount: const Discount.percent(25),
+        invoiceDiscount: Discount.percent(25),
       );
       expect(t.total.cents, 1500); // 2000 - 500
     });
@@ -97,7 +97,7 @@ void main() {
     test('الضريبة تُحسب بعد الخصم', () {
       final t = SaleCalculator.compute(
         lines: [_line(_product(), qty: 1)],
-        invoiceDiscount: const Discount.percent(20),
+        invoiceDiscount: Discount.percent(20),
         taxRate: 14,
       );
       // 500 - 400 = taxable، tax = 400*14% = 56

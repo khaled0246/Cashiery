@@ -10,7 +10,6 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart';
 
 import '../../data/db/app_database.dart';
 import '../../data/db/mappers.dart';
@@ -76,10 +75,11 @@ class BackupService {
   Future<File?> autoBackupIfNeeded() async {
     final dir = await backupDir();
     final today = DateTime.now().toIso8601String().substring(0, 10);
-    final exists = await dir
-        .list()
-        .where((e) => e is File && p.basename(e.path).startsWith('cashiery_') && p.basename(e.path).contains(today))
-        .isNotEmpty;
+    // `dir.list()` يُرجع Stream، لذا نجمع القائمة أولًا ثم نتحقق
+    final files = await dir.list().toList();
+    final exists = files.any(
+      (e) => e is File && p.basename(e.path).startsWith('cashiery_') && p.basename(e.path).contains(today),
+    );
     if (exists) return null;
     return createBackup(label: today);
   }

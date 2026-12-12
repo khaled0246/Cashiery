@@ -119,7 +119,8 @@ class LabelBuilder {
   }
 }
 
-/// رسام باركود بسيط (Code128 مع fallback).
+/// رسام باركود بسيط: يستخدم `barcode` package لبناء الأشرطة ثم يرسمها
+/// مباشرة على Canvas (بدون ودجات) — مناسب لتوليد صورة للطابعة الحرارية.
 class BarcodePainter {
   final String data;
   final double width;
@@ -128,20 +129,28 @@ class BarcodePainter {
   BarcodePainter({required this.data, required this.width, required this.height});
 
   void paint(Canvas canvas, Size size) {
-    Barcode bc;
+    final paint = Paint()..color = const Color(0xFF000000);
     try {
-      bc = Barcode.code128();
-      if (!bc.isValid(data)) bc = Barcode.qrCode();
+      final bc = _pickBarcode();
+      // make() يُرجع أشرطة سوداء/بيضاء بنسب من العرض/الارتفاع
+      for (final el in bc.make(data, width: size.width, height: size.height)) {
+        if (el is BarcodeBar && el.black) {
+          canvas.drawRect(
+            Rect.fromLTWH(el.left, el.top, el.width, el.height),
+            paint,
+          );
+        }
+      }
     } catch (_) {
-      bc = Barcode.qrCode();
-    }
-    final paint = Paint()..color = Colors.black;
-    try {
-      bc.make(data, width: size.width, height: size.height, drawText: false, color: const Color(0xFF000000))
-          .paint(canvas, paint);
-    } catch (_) {
-      // احتياطي: مستطيل أسود حتى لا يفشل الطباعة
+      // احتياطي: مستطيل أسود حتى لا تفشل الطباعة بصمت
       canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
     }
+  }
+
+  /// Code128 لمعظم الأكواد، مع QR للأكواد غير المدعومة (عربية/رموز).
+  Barcode _pickBarcode() {
+    final code128 = Barcode.code128();
+    if (code128.isValid(data)) return code128;
+    return Barcode.qrCode();
   }
 }

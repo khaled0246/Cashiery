@@ -2,6 +2,8 @@
 /// يستخدم مصدر بيانات واحد (SaleInvoice + StoreSettings) لضمان تطابق الأرقام.
 library;
 
+import 'package:flutter/painting.dart' show FontWeight, TextAlign;
+
 import '../../core/utils/formatters.dart';
 import '../../domain/entities/models.dart';
 import 'receipt_renderer.dart';

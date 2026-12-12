@@ -1,7 +1,6 @@
 /// اختيار عميل سريع (لشاشة البيع) مع إضافة عميل جديد أو عميل نقدي.
 library;
 
-import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

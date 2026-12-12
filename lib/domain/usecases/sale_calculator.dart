@@ -208,7 +208,7 @@ class SaleCalculator {
         unitPrice: l.unitPrice,
         unitCost: l.unitCost,
         discount: l.discount,
-        total: l.net,
+        total: l.netTotal,
         unitName: l.product.unit.arabic,
       );
     }).toList(growable: false);

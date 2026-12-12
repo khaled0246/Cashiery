@@ -105,7 +105,7 @@ void main() {
 
   group('Discount', () {
     test('نسبة مخزّنة بدقة عشرية', () {
-      const d = Discount.percent(12.5);
+      final d = Discount.percent(12.5);
       expect(d.percentValue, 12.5);
       expect(d.resolvedAmount(const Money(1000)).cents, 125);
     });

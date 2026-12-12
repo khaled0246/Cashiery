@@ -11,7 +11,6 @@ import '../../core/utils/money.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets.dart';
 import '../../domain/entities/models.dart';
-import '../printing/whatsapp_service.dart' show WhatsappService;
 import 'customer_form_sheet.dart';
 
 class CustomerDetailScreen extends ConsumerStatefulWidget {
@@ -233,7 +232,6 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
             TextField(
               controller: controller,
               autofocus: true,
-              selectAllOnFocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: 'المبلغ المحصّل',

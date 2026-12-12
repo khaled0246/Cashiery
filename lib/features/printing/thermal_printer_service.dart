@@ -58,8 +58,9 @@ class ThermalPrinterService {
   static const String settingsKeyId = 'last_printer_id';
   static const String settingsKeyName = 'last_printer_name';
 
-  /// أمر تهيئة حزمة كتابة — يفضّل الخصائص القابلة للكتابة بدون رد.
-  static const List<Guid> _preferredServiceUuids = [
+  /// خدمة الكتابة المعتادة في طابعات ESC/POS — تُجرَّب بالترتيب.
+  /// (Guid ليس const، لذلك القائمة غير ثابتة.)
+  static final List<Guid> _preferredServiceUuids = [
     Guid('000018f0-0000-1000-8000-00805f9b34fb'),
     Guid('0000ff00-0000-1000-8000-00805f9b34fb'),
     Guid('0000ffe0-0000-1000-8000-00805f9b34fb'),
@@ -67,7 +68,8 @@ class ThermalPrinterService {
   ];
 
   /// فحص صلاحية البلوتوث وإرجاع رسالة واضحة عند المشكلة.
-  Future<void> ensureAvailable() async {
+  /// (اسم مختصر لتجنّب تعارض مع أسماء مشابهة في الإضافات.)
+  Future<void> checkAvailability() async {
     if (!await FlutterBluePlus.isSupported) {
       throw PrinterException('البلوتوث غير مدعوم على هذا الجهاز');
     }
@@ -82,10 +84,12 @@ class ThermalPrinterService {
   }
 
   /// بحث عن الطابعات المتاحة (لها اسم) مع RSSI.
+  /// بث نتائج البحث عن الطابعات (ينتهي تلقائيًا بعد [timeout]).
   Stream<List<PrinterDevice>> discover({Duration timeout = const Duration(seconds: 8)}) async* {
-    await ensureAvailable();
+    await checkAvailability();
     await FlutterBluePlus.startScan(timeout: timeout, withServices: const []);
     yield* FlutterBluePlus.scanResults.map((results) {
+      // نُزيل التكرار داخل كل دفعة نتائج (كل جهاز مرة واحدة)
       final seen = <String>{};
       return results
           .where((r) => r.device.platformName.isNotEmpty)
@@ -107,7 +111,7 @@ class ThermalPrinterService {
     status = PrinterStatus.connecting;
     lastError = null;
     try {
-      await ensureAvailable();
+      await checkAvailability();
       // mtu: 512 هو الأنسب لطابعات ESC/POS (حزم أكبر = طباعة أسرع للصور).
       await printer.device.connect(
         timeout: const Duration(seconds: 15),

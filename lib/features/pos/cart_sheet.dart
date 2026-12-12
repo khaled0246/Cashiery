@@ -39,7 +39,6 @@ class _CartSheetState extends ConsumerState<CartSheet> {
     final s = ref.watch(stringsProvider);
     final settings = ref.watch(storeSettingsProvider).valueOrNull ?? StoreSettings.defaults;
     final cart = ref.watch(cartProvider);
-    final totals = cart.totalsWith(settings);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return DraggableScrollableSheet(
@@ -52,7 +51,10 @@ class _CartSheetState extends ConsumerState<CartSheet> {
           color: isDark ? AppColors.darkBg : AppColors.lightBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        child: Column(
+        // إعادة حساب الإجماليات هنا لأن builder يُنفَّذ خارج نطاق build العلوي
+        child: Builder(builder: (ctx) {
+          final totals = cart.totalsWith(settings);
+          return Column(
           children: [
             // مقبض + العنوان
             Padding(
@@ -155,8 +157,10 @@ class _CartSheetState extends ConsumerState<CartSheet> {
                         height: 52,
                         child: FilledButton.icon(
                           onPressed: () {
-                            Navigator.pop(context);
-                            showCheckoutSheet(context);
+                            // نغلق السلة أولًا ثم نفتح الدفع — نستخدم ctx الخاص بالـbuilder
+                            final navigator = Navigator.of(ctx);
+                            navigator.pop();
+                            showCheckoutSheet(ctx);
                           },
                           icon: const Icon(Icons.payments_rounded, size: 20),
                           label: Text(s.checkout),
@@ -166,8 +170,9 @@ class _CartSheetState extends ConsumerState<CartSheet> {
                   ),
                 ),
               ),
-          ],
-        ),
+            ],
+          );
+        }),
       ),
     );
   }
@@ -430,7 +435,6 @@ class _CartLineTile extends ConsumerWidget {
         content: TextField(
           controller: controller,
           autofocus: true,
-          selectAllOnFocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
           decoration: InputDecoration(suffixText: line.product.unit.arabic),
@@ -459,7 +463,6 @@ class _CartLineTile extends ConsumerWidget {
         content: TextField(
           controller: controller,
           autofocus: true,
-          selectAllOnFocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(suffixText: Formatters.currencySymbols[settings.currency]),
         ),
