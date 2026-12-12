@@ -169,10 +169,19 @@ class SupplierRepository {
   }) async {
     if (!amount.isPositive) throw ArgumentError('المبلغ يجب أن يكون أكبر من صفر');
     await _db.transaction((txn) async {
+      // لا نسمح بدفع أكثر من المديونية الحالية: نُقصّ المبلغ إليها
+      // (يمنع رصيدًا سالبًا غير منطقي في كشف المورد).
+      final curRows = await txn.query('suppliers', columns: ['balance_cache'], where: 'id = ?', whereArgs: [supplierId]);
+      if (curRows.isEmpty) throw StateError('المورد غير موجود');
+      final owed = Money(Mappers.intVal(curRows.first['balance_cache']));
+      if (!owed.isPositive) {
+        throw ArgumentError('لا توجد مديونية مستحقة لهذا المورد');
+      }
+      final pay = amount.min(owed);
       await txn.insert('payments', {
         'supplier_id': supplierId,
         'method': 'cash',
-        'amount': amount.cents,
+        'amount': pay.cents,
         'note': note,
         'created_at': DateTime.now().millisecondsSinceEpoch,
         'user_id': user.id,
@@ -180,7 +189,7 @@ class SupplierRepository {
       await txn.insert('journal_entries', {
         'party_type': 'supplier',
         'party_id': supplierId,
-        'debit': amount.cents,
+        'debit': pay.cents,
         'credit': 0,
         'ref_type': 'payment',
         'description': note ?? 'سداد للمورد',
