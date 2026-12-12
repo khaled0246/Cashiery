@@ -15,17 +15,22 @@
 ## 1) التشغيل السريع
 
 ```bash
-flutter --version        # يحتاج Flutter 3.19+ / Dart 3.3+
+flutter --version        # يحتاج Flutter 3.27+ / Dart 3.6+
 flutter pub get
+flutter analyze          # يجب أن يمرّ بدون أخطاء
 flutter run              # على جهاز/محاكي Android
 ```
 
 > **أول تشغيل:** أدخل الـPIN الافتراضي `1234` (المالك). غيّره من: المزيد ← المستخدمون ← 🔑.
+>
+> **لماذا 3.27+؟** منذ Flutter 3.27 صار `ThemeData.cardTheme/dialogTheme` يتوقّع
+> `CardThemeData/DialogThemeData` (والأسماء القديمة `CardTheme` هي أدوات InheritedWidget)،
+> والكود يستخدم النوعين الجديدين.
 
 ### الاختبارات
 
 ```bash
-flutter test                        # اختبارات الحسابات + تكامل على SQLite
+flutter test                        # اختبارات الحسابات + الصلاحيات + تكامل على SQLite
 flutter test test/domain            # اختبارات الوحدة فقط (سريعة)
 ```
 

@@ -29,7 +29,16 @@ enum UserRole {
   /// هل يُسمح بإلغاء/مرتجع الفواتير؟
   bool get canVoidSales => this != UserRole.cashier;
 
-  bool get canEditProducts => this != UserRole.cashier || true; // الكاشير يضيف منتجات بالمسح
+  /// تعديل المنتجات (سعر/تكلفة/بيانات): للمالك والمدير.
+  /// الكاشير يستطيع فقط **إضافة** منتج جديد سريعًا من شاشة المسح (مسح → منتج غير موجود).
+  bool get canEditProducts => this != UserRole.cashier;
+
+  /// أقصى نسبة خصم يسمح بها الدور (بالنسبة المئوية). الكاشير محدود لحماية هامش الربح.
+  num get maxDiscountPercent => switch (this) {
+        UserRole.owner => 100,
+        UserRole.manager => 30,
+        UserRole.cashier => 10,
+      };
 
   static UserRole fromName(String name) =>
       UserRole.values.firstWhere((r) => r.name == name, orElse: () => UserRole.cashier);

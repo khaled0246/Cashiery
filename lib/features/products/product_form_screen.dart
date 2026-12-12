@@ -86,6 +86,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final user = ref.read(currentUserProvider);
+    // صلاحية التعديل: المالك/المدير فقط. الكاشير يضيف منتجًا جديدًا سريعًا من شاشة المسح.
+    if (isEdit && !(user?.role.canEditProducts ?? false)) {
+      showSnack(context, 'لا تملك صلاحية تعديل المنتجات — تواصل مع المالك أو المدير.', error: true);
+      return;
+    }
     setState(() => _saving = true);
     try {
       final repo = ref.read(productRepoProvider);

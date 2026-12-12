@@ -62,7 +62,8 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
   }
 
   Future<void> _openReturn(SaleInvoice inv) async {
-    final done = await showReturnSheet(context, saleId: inv.id, onDone: _load);
+    final allowed = ref.read(currentUserProvider)?.role.canVoidSales ?? false;
+    final done = await showReturnSheet(context, saleId: inv.id, onDone: _load, allowed: allowed);
     if (done) ref.invalidate(dashboardProvider);
   }
 

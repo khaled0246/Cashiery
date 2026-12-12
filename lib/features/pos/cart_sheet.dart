@@ -176,6 +176,7 @@ class _CartSheetState extends ConsumerState<CartSheet> {
     final cart = ref.read(cartProvider);
     final controller = TextEditingController();
     var type = cart.invoiceDiscount.type;
+    final cap = _discountCap(ref);
 
     await showDialog<void>(
       context: context,
@@ -205,6 +206,11 @@ class _CartSheetState extends ConsumerState<CartSheet> {
               ),
               const SizedBox(height: 6),
               Text('قبل الخصم: ${Formatters.moneyFromCents(totals.itemsNet.cents)}', style: const TextStyle(fontSize: 11)),
+              const SizedBox(height: 4),
+              Text(
+                'الحد المسموح لدورك: ${_maxDiscountLabel(cap)}',
+                style: const TextStyle(fontSize: 10.5, color: Colors.grey),
+              ),
             ],
           ),
           actions: [
@@ -218,9 +224,15 @@ class _CartSheetState extends ConsumerState<CartSheet> {
             FilledButton(
               onPressed: () {
                 final v = double.tryParse(controller.text.replaceAll(',', '.')) ?? 0;
-                final d = type == DiscountType.amount
+                var d = type == DiscountType.amount
                     ? Discount.amount((v * 100).round())
                     : Discount.percent(v);
+                // تطبيق سقف الخصم الخاص بالدور (كاشير 10% / مدير 30% / مالك 100%)
+                final amount = d.resolvedAmount(totals.itemsNet);
+                final allowed = _allowedAmount(totals.itemsNet, cap);
+                if (amount.cents > allowed.cents) {
+                  d = Discount.amount(allowed.cents);
+                }
                 ref.read(cartProvider.notifier).setInvoiceDiscount(d);
                 Navigator.pop(ctx);
               },
@@ -491,6 +503,11 @@ class _CartLineTile extends ConsumerWidget {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: type == DiscountType.percent ? 'النسبة %' : 'المبلغ'),
               ),
+              const SizedBox(height: 6),
+              Text(
+                'الحد المسموح لدورك: ${_maxDiscountLabel(_discountCap(ref))}',
+                style: const TextStyle(fontSize: 10.5, color: Colors.grey),
+              ),
             ],
           ),
           actions: [
@@ -504,10 +521,13 @@ class _CartLineTile extends ConsumerWidget {
             FilledButton(
               onPressed: () {
                 final v = double.tryParse(controller.text) ?? 0;
-                ref.read(cartProvider.notifier).setLineDiscount(
-                      line.product.id,
-                      type == DiscountType.amount ? Discount.amount((v * 100).round()) : Discount.percent(v),
-                    );
+                var d = type == DiscountType.amount ? Discount.amount((v * 100).round()) : Discount.percent(v);
+                // نفس سقف الخصم يُطبَّق على البند
+                final cap = _discountCap(ref);
+                final amount = d.resolvedAmount(line.gross);
+                final allowed = _allowedAmount(line.gross, cap);
+                if (amount.cents > allowed.cents) d = Discount.amount(allowed.cents);
+                ref.read(cartProvider.notifier).setLineDiscount(line.product.id, d);
                 Navigator.pop(ctx);
               },
               child: const Text('تطبيق'),
@@ -518,6 +538,19 @@ class _CartLineTile extends ConsumerWidget {
     );
   }
 }
+
+/// سقف الخصم (%) بحسب دور المستخدم — كاشير 10%، مدير 30%، مالك 100%.
+num _discountCap(WidgetRef ref) {
+  final user = ref.read(currentUserProvider);
+  return user?.role.maxDiscountPercent ?? 100;
+}
+
+/// أقصى مبلغ خصم مسموح على أساس معيّن.
+Money _allowedAmount(Money base, num capPercent) =>
+    capPercent >= 100 ? base : Discount.percent(capPercent).resolvedAmount(base);
+
+String _maxDiscountLabel(num capPercent) =>
+    capPercent >= 100 ? 'بدون حد' : '${Formatters.qty((capPercent * 10).round())}%';
 
 class _MiniIconButton extends StatelessWidget {
   final IconData icon;

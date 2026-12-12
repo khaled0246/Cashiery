@@ -54,9 +54,10 @@ class _SaleDetailScreenState extends ConsumerState<SaleDetailScreen> {
         actions: [
           if (inv != null && inv.status == SaleStatus.completed && !inv.isReturn) ...[
             IconButton(
-              tooltip: 'إلغاء الفاتورة',
+              tooltip: user?.role.canVoidSales == true ? 'إلغاء الفاتورة' : 'الإلغاء متاح للمالك والمدير فقط',
               onPressed: user?.role.canVoidSales == true ? () => _void(inv) : null,
-              icon: const Icon(Icons.block_rounded, color: AppColors.danger),
+              icon: Icon(Icons.block_rounded,
+                  color: user?.role.canVoidSales == true ? AppColors.danger : Colors.grey),
             ),
           ],
         ],
@@ -122,11 +123,16 @@ class _SaleDetailScreenState extends ConsumerState<SaleDetailScreen> {
                 const SizedBox(height: 8),
                 if (inv.status == SaleStatus.completed && !inv.isReturn)
                   OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                    onPressed: () async {
-                      final ok = await showReturnSheet(context, saleId: inv.id, onDone: _load);
-                      if (ok) ref.invalidate(dashboardProvider);
-                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: user?.role.canVoidSales == true ? AppColors.danger : Colors.grey,
+                    ),
+                    // المرتجع يتطلب صلاحية الإلغاء (مالك/مدير)
+                    onPressed: user?.role.canVoidSales == true
+                        ? () async {
+                            final ok = await showReturnSheet(context, saleId: inv.id, onDone: _load);
+                            if (ok) ref.invalidate(dashboardProvider);
+                          }
+                        : null,
                     icon: const Icon(Icons.assignment_return_rounded, size: 18),
                     label: const Text('عمل مرتجع'),
                   ),

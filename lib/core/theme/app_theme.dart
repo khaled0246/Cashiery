@@ -61,7 +61,7 @@ class AppTheme {
       fontFamily: fontFamily,
       scaffoldBackgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
       textTheme: textTheme,
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 0,
         color: isDark ? AppColors.darkSurface : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -135,7 +135,7 @@ class AppTheme {
         labelTextStyle: WidgetStatePropertyAll(TextStyle(fontFamily: fontFamily, fontSize: 12, fontWeight: FontWeight.w600)),
         height: 68,
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         titleTextStyle: TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w700, fontSize: 18, color: isDark ? AppColors.textDark : AppColors.textLight),
         contentTextStyle: TextStyle(fontFamily: fontFamily, fontSize: 14, color: isDark ? AppColors.textDark : AppColors.textLight),

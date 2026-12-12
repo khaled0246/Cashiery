@@ -11,7 +11,17 @@ import '../../core/utils/money.dart';
 import '../../core/widgets.dart';
 import '../../domain/entities/models.dart';
 
-Future<bool> showReturnSheet(BuildContext context, {required int saleId, Future<void> Function()? onDone}) async {
+Future<bool> showReturnSheet(
+  BuildContext context, {
+  required int saleId,
+  Future<void> Function()? onDone,
+  /// يُمرَّر دور المستخدم الحالي؛ المرتجع مسموح للمالك والمدير فقط.
+  bool allowed = true,
+}) async {
+  if (!allowed) {
+    showSnack(context, 'المرتجعات متاحة للمالك والمدير فقط.', error: true);
+    return false;
+  }
   final result = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,

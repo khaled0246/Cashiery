@@ -99,6 +99,13 @@ class UsersScreen extends ConsumerWidget {
                             if (u.role != UserRole.owner) const PopupMenuItem(value: 'owner', child: Text('تعيين كمالك')),
                             if (u.role != UserRole.manager) const PopupMenuItem(value: 'manager', child: Text('تعيين كمدير')),
                             if (u.role != UserRole.cashier) const PopupMenuItem(value: 'cashier', child: Text('تعيين ككاشير')),
+                            // لا يمكن تعطيل حسابك الحالي (تجنّب قفل نفسك خارج التطبيق)
+                            if (me?.id != u.id) const PopupMenuDivider(),
+                            if (me?.id != u.id)
+                              PopupMenuItem(
+                                value: 'disable',
+                                child: Text(u.isActive ? 'تعطيل الحساب' : 'تفعيل الحساب'),
+                              ),
                           ],
                         ),
                       ],

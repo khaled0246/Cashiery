@@ -241,10 +241,28 @@ net_profit      = gross_profit − expenses − returns
 - `test/domain/sale_calculator_test.dart` — الضريبة، الخصم (نسبة/مبلغ)، الآجل، الجزئي.
 - `test/domain/analytics_test.dart` — الفترة، صافي الربح، السلسلة اليومية، أفضل المنتجات، المديونيات.
 - `test/domain/utils_test.dart` — الباركود الداخلي، الهواتف، الصيغ، التحقق.
+- `test/domain/roles_test.dart` — صلاحيات كل دور + سقف الخصم والحساب الناتج عنه.
 - `test/integration/sale_flow_test.dart` — مسح → سلة → دفع → خصم مخزون → قيد آجل → ترقيم متسلسل،
   على `sqflite_common_ffi` (بدون محاكي).
 
-## 10. أيقونة التطبيق وشاشة الإقلاع
+## 10. الصلاحيات (Roles & Guards)
+
+| القدرة | مالك | مدير | كاشير |
+|---|---|---|---|
+| رؤية الأرباح وأسعار الشراء (`canSeeProfits`) | ✅ | ✅ | ❌ |
+| إلغاء فاتورة / عمل مرتجع (`canVoidSales`) | ✅ | ✅ | ❌ |
+| تعديل منتج قائم (`canEditProducts`) | ✅ | ✅ | ❌ |
+| إضافة منتج سريع من شاشة المسح | ✅ | ✅ | ✅ |
+| إدارة المستخدمين (`canManageUsers`) | ✅ | ❌ | ❌ |
+| سقف الخصم على الفاتورة/البند | بلا حد | 30% | 10% |
+
+- السقف مُنفَّذ في `cart_sheet.dart` (`_discountCap/_allowedAmount`) ويظهر نصيًّا داخل نافذة الخصم،
+  وأي مبلغ أعلى يُقصّ إلى السقف قبل `setInvoiceDiscount` / `setLineDiscount`.
+- الحمايات موزّعة في: `product_form_screen` (تعديل)، `sale_detail_screen` + `return_sheet` + `returns_screen` (إلغاء/مرتجع)،
+  `home_shell`/`more_screen` (إخفاء المستخدمين عن غير المالك)، و`users_screen` (منع تعطيل حسابك الحالي).
+- اختباراتها في `test/domain/roles_test.dart`.
+
+## 11. أيقونة التطبيق وشاشة الإقلاع
 
 - الأيقونة مرسومة داخل المستودع (بدون أدوات خارجية): `mipmap-*/ic_launcher.png` (48→192px)،
   ونسخة تكيفية `mipmap-anydpi-v26/ic_launcher.xml` بخلفية `@color/ic_launcher_background` (= `#1E8E6E`)
