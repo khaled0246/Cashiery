@@ -299,8 +299,20 @@ class DbSchema {
     'expenses',
     'shifts',
     'stock_movements',
-    'app_counters',
+    'audit_log',
+    'held_carts',
+    // app_counters لا يُستعاد: الترقيم التسلسلي يجب ألا يتراجع أبدًا (يمنع تكرار أرقام الفواتير)
   ];
+
+  /// جداول تُفرَّغ عند الاستعادة (الأبناء أولًا).
+  static const List<String> restoreTruncateOrder = [
+    'sale_items', 'sales', 'payments', 'purchase_items', 'purchases',
+    'stock_movements', 'journal_entries', 'expenses', 'held_carts', 'audit_log',
+    'products', 'customers', 'suppliers', 'categories', 'expense_categories', 'shifts',
+  ];
+
+  /// جداول لا تُحذف ولا تُستعاد من النسخة (حماية سلسلة الأرقام والعدادات).
+  static const List<String> neverRestore = ['app_counters'];
 
   /// مفاتيح الـcounters المستخدمة.
   static const String counterInvoice = 'invoice_serial';

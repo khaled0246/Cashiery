@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../data/db/app_database.dart';
+import '../../data/db/mappers.dart';
 import '../../data/db/schema.dart';
 
 class BackupService {
@@ -108,12 +109,7 @@ class BackupService {
     final db = _app.db;
     await db.transaction((txn) async {
       // حذف البيانات المطلوبة بترتيب آمن (الأبناء أولًا)
-      final order = [
-        'sale_items', 'sales', 'payments', 'purchase_items', 'purchases',
-        'stock_movements', 'journal_entries', 'expenses', 'held_carts',
-        'products', 'customers', 'suppliers', 'categories', 'expense_categories', 'shifts',
-      ];
-      for (final t in order) {
+      for (final t in DbSchema.restoreTruncateOrder) {
         await txn.delete(t);
       }
       if (includeUsersAndSettings) {
@@ -121,6 +117,7 @@ class BackupService {
         await txn.delete('settings');
       }
       for (final table in DbSchema.backupTables) {
+        if (DbSchema.neverRestore.contains(table)) continue;
         if (!includeUsersAndSettings && (table == 'users' || table == 'settings')) continue;
         final rows = (tables[table] as List?) ?? const [];
         for (final r in rows) {
@@ -130,7 +127,59 @@ class BackupService {
         }
       }
     });
+
+    // بعد الاستعادة: نُعيد ضبط العدادات لتكون أكبر من أي رقم موجود فعليًا،
+    // حتى لو كانت النسخة من جهاز آخر (يمنع تكرار أرقام الفواتير/المرتجعات).
+    await resequenceCounters();
     return RestoreResult(rows: restoredRows, file: file.path);
+  }
+
+  /// يرفع `app_counters` إلى أعلى رقم موجود في الجداول (لا يُنقص أبدًا).
+  /// عامّة ليمكن اختبارها مباشرة (تُستدعى تلقائيًا بعد كل استعادة).
+  Future<void> resequenceCounters() async {
+    final db = _app.db;
+
+    int serialFrom(String number) {
+      final digits = RegExp(r'(\d+)\s*$').firstMatch(number)?.group(1);
+      return digits == null ? 0 : (int.tryParse(digits) ?? 0);
+    }
+
+    // الفواتير والمرتجعات تشترك في قيمة أعلى رقم INV-
+    final sales = await db.query('sales', columns: ['number']);
+    final maxInvoice = sales.map((r) => serialFrom('${r['number']}')).fold<int>(0, (a, b) => a > b ? a : b);
+    final purchases = await db.query('purchases', columns: ['number']);
+    final maxPurchase = purchases.map((r) => serialFrom('${r['number']}')).fold<int>(0, (a, b) => a > b ? a : b);
+
+    final targets = <String, int>{
+      DbSchema.counterInvoice: maxInvoice,
+      DbSchema.counterReturn: maxInvoice,
+      DbSchema.counterPurchase: maxPurchase,
+    };
+    for (final e in targets.entries) {
+      final rows = await db.query('app_counters', where: 'key = ?', whereArgs: [e.key]);
+      final current = rows.isEmpty ? 0 : Mappers.intVal(rows.first['value']);
+      final next = e.value > current ? e.value : current;
+      if (rows.isEmpty) {
+        await db.insert('app_counters', {'key': e.key, 'value': next});
+      } else if (next != current) {
+        await db.update('app_counters', {'value': next}, where: 'key = ?', whereArgs: [e.key]);
+      }
+    }
+  }
+
+  /// استعادة ملف نسخة **من خارج مجلد التطبيق** (تم اختياره من مدير الملفات
+  /// أو وصل عبر واتساب/Drive). ينسخه أولًا لمجلد آمن ثم يستعيده.
+  Future<RestoreResult> importAndRestore(File source, {bool includeUsersAndSettings = false}) async {
+    if (!source.path.toLowerCase().endsWith('.json')) {
+      throw BackupException('الاستعادة المدعومة من التطبيق ملفات JSON فقط. '
+          'مجلدات .db تُستبدل يدويًا مع إغلاق التطبيق.');
+    }
+    final text = await source.readAsString();
+    final dir = await backupDir();
+    final stamp = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
+    final copy = File(p.join(dir.path, 'imported_$stamp.json'));
+    await copy.writeAsString(text, flush: true);
+    return restoreFromJson(copy, includeUsersAndSettings: includeUsersAndSettings);
   }
 
   /// تصدير نسخة كملف قابل للمشاركة (مثلاً إلى Google Drive).

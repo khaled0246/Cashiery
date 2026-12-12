@@ -14,6 +14,7 @@ import 'package:cashiery/data/repositories/product_repository.dart';
 import 'package:cashiery/data/repositories/sale_repository.dart';
 import 'package:cashiery/data/repositories/settings_repository.dart';
 import 'package:cashiery/data/repositories/supplier_repository.dart';
+import 'package:cashiery/features/backup/backup_service.dart';
 import 'package:cashiery/domain/entities/models.dart';
 import 'package:cashiery/domain/usecases/sale_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -421,6 +422,25 @@ void main() {
   });
 
   group('النسخ الاحتياطي', () {
+    test('عداد الفواتير لا يتراجع بعد استعادة نسخة أقدم', () async {
+      // نبيع 3 فواتير → العداد = 3
+      final p = await newProduct(stock: 50000);
+      await doSale(p);
+      await doSale(p);
+      final third = await doSale(p);
+      expect(third.number, 'INV-000003');
+
+      // نُعيد ضبط العداد يدويًا كأنها استعادة نسخة قديمة/جهاز آخر
+      await db.db.update('app_counters', {'value': 0},
+          where: 'key = ?', whereArgs: ['invoice_serial']);
+
+      // إعادة تسلسل العدادات (نفس ما يفعله restoreFromJson تلقائيًا)
+      await BackupService(db).resequenceCounters();
+
+      final forth = await doSale(p);
+      expect(forth.number, 'INV-000004', reason: 'الترقيم يجب ألا يعيد استخدام رقم سابق');
+    });
+
     test('تصدير/استيراد JSON للمنتجات', () async {
       await newProduct(name: 'منتج أ', barcode: '3111111111119');
       final rows = await products.exportRows();

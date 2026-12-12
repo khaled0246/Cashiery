@@ -3,6 +3,7 @@ library;
 
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -102,6 +103,40 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
   }
 
+  /// اختيار ملف JSON من التخزين ثم استعادته (بعد تأكيد صريح).
+  Future<void> _importBackup() async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+    final path = picked?.files.single.path;
+    if (path == null) return;
+    final ok = await confirmDialog(
+      context,
+      title: 'استعادة من ملف',
+      message: 'سيتم استبدال بيانات المنتجات/الفواتير/العملاء ببيانات الملف:\n'
+          '${p.basename(path)}\n\n'
+          'لن تُستعاد المستخدمون والإعدادات حفاظًا على الـPIN. هل أنت متأكد؟',
+      confirmLabel: 'استعادة',
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final result = await ref.read(backupServiceProvider).importAndRestore(File(path));
+      ref.invalidate(productListProvider);
+      ref.invalidate(dashboardProvider);
+      ref.invalidate(customersProvider);
+      ref.invalidate(suppliersProvider);
+      await _load();
+      if (mounted) showSnack(context, 'تمت استعادة ${result.rows} سجل ✓', success: true);
+    } catch (e) {
+      if (mounted) showSnack(context, 'تعذّرت الاستعادة: $e', error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -157,6 +192,13 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                // استعادة نسخة جاءت من جهاز آخر (Drive/واتساب/كابل)
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _importBackup,
+                  icon: const Icon(Icons.file_open_rounded, size: 18),
+                  label: const Text('استعادة من ملف…'),
                 ),
                 const SizedBox(height: 18),
                 const SectionTitle(title: 'النسخ المتاحة', icon: Icons.folder_rounded),
