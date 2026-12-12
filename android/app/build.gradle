@@ -1,0 +1,92 @@
+// إعدادات بناء Android.
+// - BLUETOOTH_SCAN يتطلب targetSdk 31+، ونستخدم 34.
+// - mobile_scanner يتطلب minSdk 23.
+// - التوقيع: يُستخدم توقيع الـdebug افتراضيًا (يكفي للتجربة)، وللإنتاج مرّر
+//   ملف keystore عبر متغيرات البيئة (KEYSTORE_PATH/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD)
+//   كما في .github/workflows/build-apk.yml.
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+// ---- الإصدار: من pubspec.yaml (x.y.z+build) ----
+def pubspecFile = file("../../pubspec.yaml")
+def versionMajor = 1
+def versionMinor = 0
+def versionPatch = 0
+def versionBuild = 1
+if (pubspecFile.exists()) {
+    def versionLine = pubspecFile.readLines().find { it.trim().startsWith("version:") }
+    if (versionLine != null) {
+        def v = versionLine.split(":")[1].trim() // 1.0.0+1
+        def parts = v.contains("+") ? v.split("\\+") : [v, "1"]
+        def nums = parts[0].split("\\.")
+        if (nums.size() >= 3) {
+            versionMajor = nums[0] as int
+            versionMinor = nums[1] as int
+            versionPatch = nums[2] as int
+        }
+        versionBuild = (parts.size() > 1 ? parts[1] : "1") as int
+    }
+}
+
+android {
+    namespace "com.cashiery.app"
+    compileSdk 35
+    // أعلى NDK تطلبه الإضافات (متوافق للخلف) — يمنع تحذير عدم تطابق الإصدارات
+    ndkVersion "27.0.12077973"
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        applicationId "com.cashiery.app"
+        minSdkVersion 23
+        targetSdkVersion 34
+        versionCode versionBuild
+        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        multiDexEnabled true
+    }
+
+    signingConfigs {
+        release {
+            // تُستخدم فقط عند توفّر متغيرات البيئة (CI / جهاز المطوّر)
+            if (System.getenv("KEYSTORE_PATH") != null) {
+                storeFile file(System.getenv("KEYSTORE_PATH"))
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig System.getenv("KEYSTORE_PATH") != null
+                    ? signingConfigs.release
+                    : signingConfigs.debug
+        }
+    }
+}
+
+flutter {
+    source '../..'
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+}
