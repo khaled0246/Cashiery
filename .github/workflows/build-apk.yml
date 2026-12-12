@@ -69,11 +69,18 @@ jobs:
         run: flutter pub get
 
       # توقيع الإصدار (اختياري): يعمل فقط لو أضفت الأسرار الأربعة في Settings → Secrets
+      # ملاحظة: سياق secrets غير مسموح داخل if: لذا نتحقق داخل السكربت.
       - name: Restore keystore (optional)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.keystore"
-          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "سيتم توقيع الـAPK بمفتاح الإصدار ✅"
+          else
+            echo "لا يوجد keystore — سيُوقَّع الـAPK بمفتاح debug (يكفي للتجربة)."
+          fi
 
       - name: Build release APKs (split per ABI)
         # عند push عادي github.event.inputs فارغ ⇒ القيمة الافتراضية = تقسيم حسب المعمارية
