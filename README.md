@@ -43,12 +43,31 @@ flutter test test/domain            # اختبارات الوحدة فقط (سر
 
 ### بناء APK
 
+**الأسهل: من GitHub Actions بدون أي إعداد محلي**
+
+كل push على `main` أو أي فرع `arena/**` يشغّل
+[`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) الذي:
+1. يحلّل الكود ويشغّل كل الاختبارات (ينشر الناتج كتعليق على الـcommit عند الفشل)،
+2. يبني APK بعنصر إصدار منفصل لكل معمارية،
+3. يرفعه كـArtifact باسم `cashiery-apk-<sha>`.
+
+الخطوات: تبويب **Actions** ← آخر تشغيل ناجح ← قسم **Artifacts** ← تنزيل
+`app-arm64-v8a-release.apk` (معظم الأجهزة الحديثة) أو `app-armeabi-v7a-release.apk`
+(أجهزة قديمة). لبناء نسخة موحّدة: **Run workflow** مع `split_per_abi = false`.
+
+**التوقيع:** الـAPK يُوقَّع بمفتاح debug افتراضيًا (قابل للتثبيت والتجربة).
+للتوقيع الحقيقي أضف الأسرار التالية في *Settings → Secrets and variables → Actions*:
+`KEYSTORE_BASE64` (ناتج `base64 -w0 release.jks`), `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
+`KEY_PASSWORD` — وسيُستخدم تلقائيًا في البناء.
+
+**محليًا:**
+
 ```bash
 flutter build apk --release --split-per-abi
 ```
 
-قبل النشر للإنتاج: أنشئ توقيع إصدار في `android/app/build.gradle`
-(`signingConfigs.release`) واستبدل `signingConfig signingConfigs.debug`.
+> ملاحظة: `android/build.gradle` يوحّد `compileSdk 35` و`NDK 27.0.12077973` لكل الإضافات
+> (بعض المكتبات مثل `printing` تحتاج SDK 35 لسمة `android:attr/lStar`).
 
 ---
 
