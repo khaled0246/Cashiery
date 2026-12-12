@@ -222,7 +222,7 @@ class DashboardData {
     required this.recentSales,
   });
 
-  static const DashboardData empty = DashboardData(
+  static final DashboardData empty = DashboardData(
     today: PeriodStats.empty,
     yesterday: PeriodStats.empty,
     week: PeriodStats.empty,

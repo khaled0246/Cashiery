@@ -92,7 +92,7 @@ class _CartSheetState extends ConsumerState<CartSheet> {
                   title: 'السلة فارغة',
                   subtitle: 'امسح باركود منتج أو ابحث عنه بالاسم لإضافته.',
                 ),
-              ),
+              )
             else
               Expanded(
                 child: ListView(

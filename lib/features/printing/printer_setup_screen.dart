@@ -199,7 +199,7 @@ class _PrinterSetupScreenState extends ConsumerState<PrinterSetupScreen> {
                   selected: {paper},
                   onSelectionChanged: (v) => ref
                       .read(storeSettingsProvider.notifier)
-                      .update((s) => s.copyWith(printerPaperWidth: v.first)),
+                      .updateSettings((s) => s.copyWith(printerPaperWidth: v.first)),
                 ),
                 const SizedBox(height: 12),
                 Row(

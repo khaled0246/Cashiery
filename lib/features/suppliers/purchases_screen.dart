@@ -253,7 +253,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                         child: _NumField(
                           label: 'تكلفة الوحدة',
                           initial: (line.unitCost.cents / 100).toStringAsFixed(2),
-                          suffix: Formatters.currencySymbols[currency],
+                          suffix: Formatters.currencySymbols[currency] ?? currency,
                           onChanged: (v) => setState(() => line.unitCost = Money.fromDecimal(v)),
                         ),
                       ),

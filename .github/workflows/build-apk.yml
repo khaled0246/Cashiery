@@ -45,7 +45,9 @@ jobs:
       - name: Analyze
         run: |
           set +e
-          flutter analyze > analyze.log 2>&1
+          # --no-fatal-infos: لنتائج الـlints الأسلوبية (withOpacity deprecated…)
+          # تُبقي الأخطاء والتحذيرات قاتلة كما هي.
+          flutter analyze --no-fatal-infos > analyze.log 2>&1
           code=$?
           cat analyze.log
           if [ $code -ne 0 ]; then
