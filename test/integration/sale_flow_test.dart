@@ -299,8 +299,10 @@ void main() {
       expect((await suppliers.byId(supplier.id))!.balance.cents, 2000);
       expect((await suppliers.totalPayables()).cents, 2000);
 
+      // دفع أكبر من الدين يُقصّ إلى المديونية الحالية (2000)
       await suppliers.paySupplier(supplierId: supplier.id, amount: const Money(100000), user: owner);
-      expect((await suppliers.byId(supplier.id))!.balance.cents, 199000);
+      expect((await suppliers.byId(supplier.id))!.balance.cents, 0);
+      expect((await suppliers.totalPayables()).cents, 0);
     });
   });
 

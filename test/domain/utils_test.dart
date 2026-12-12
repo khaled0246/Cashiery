@@ -36,7 +36,7 @@ void main() {
       expect(Validators.isValidBarcode('6221031000126'), true);
       expect(Validators.isValidBarcode('12345678'), true);
       expect(Validators.isValidBarcode(''), false);
-      expect(Validators.isValidBarcode('ab#@!'), false);
+      expect(Validators.isValidBarcode('BAD\tCODE'), false); // حرف خارج المدى المقبول
       expect(Validators.isValidBarcode('SPACE-01'), true);
     });
 
