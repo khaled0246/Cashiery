@@ -34,7 +34,9 @@ class SaleRepository {
   }) async {
     final items = SaleCalculator.buildSaleItems(totals);
     final now = DateTime.now();
-    final paidAmount = paid ?? (method == PaymentMethod.credit ? const Money.zero() : totals.total);
+    // نعتمد المبلغ المُحصَّل المحسوب في السلة (يدعم الدفع الجزئي)،
+    // والآجل افتراضيًا بدون دفع. `paid` الصريح يتقدّم على الاثنين.
+    final paidAmount = paid ?? (method == PaymentMethod.credit ? const Money.zero() : totals.paid);
     final change = paidAmount.cents > totals.total.cents ? paidAmount - totals.total : const Money.zero();
     final due = totals.total - (paidAmount - change);
     final dueClamped = due.isNegative ? const Money.zero() : due;

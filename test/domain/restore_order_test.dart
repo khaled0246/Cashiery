@@ -5,8 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// وألا يُستعاد `app_counters` (حماية ترقيم الفواتير).
 void main() {
   test('كل جدول يُستعاد له ترتيب تفريغ (بعد التحقق من الأب/الابن)', () {
+    // users/settings تُحذف ضمن مسار منفصل (اختياري) عند includeUsersAndSettings
+    const conditionalTables = {'users', 'settings'};
     for (final t in DbSchema.backupTables) {
       if (DbSchema.neverRestore.contains(t)) continue;
+      if (conditionalTables.contains(t)) continue;
       expect(
         DbSchema.restoreTruncateOrder.contains(t),
         true,

@@ -176,8 +176,11 @@ class SaleCalculator {
       total = taxable + tax;
     }
 
-    final paidAmount = (paid ?? total).min(total).max(const Money.zero());
-    final change = paidAmount.cents > total.cents ? paidAmount - total : const Money.zero();
+    // المبلغ المُحصَّل قد يكون أكبر من الإجمالي ⇒ الباقي للعميل (change)،
+    // والمدفوع المسجَّل على الفاتورة لا يتجاوز الإجمالي.
+    final cashGiven = (paid ?? total).max(const Money.zero());
+    final change = cashGiven.cents > total.cents ? cashGiven - total : const Money.zero();
+    final paidAmount = cashGiven - change;
     final due = total - paidAmount;
 
     return CartTotals(

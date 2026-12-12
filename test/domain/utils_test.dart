@@ -9,9 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('BarcodeUtils', () {
     test('خانة التحقق EAN-13', () {
-      expect(BarcodeUtils.ean13CheckDigit('622103100012'), '3');
-      expect(BarcodeUtils.isValidEan13('6221031000123'), true);
-      expect(BarcodeUtils.isValidEan13('6221031000124'), false);
+      expect(BarcodeUtils.ean13CheckDigit('622103100012'), '6');
+      expect(BarcodeUtils.isValidEan13('6221031000126'), true);
+      expect(BarcodeUtils.isValidEan13('6221031000123'), false);
     });
 
     test('باركود داخلي صالح وفريد', () {
@@ -33,10 +33,11 @@ void main() {
 
   group('Validators', () {
     test('باركود صالح/غير صالح', () {
-      expect(Validators.isValidBarcode('6221031000123'), true);
+      expect(Validators.isValidBarcode('6221031000126'), true);
       expect(Validators.isValidBarcode('12345678'), true);
       expect(Validators.isValidBarcode(''), false);
-      expect(Validators.isValidBarcode('ab cd#'), false);
+      expect(Validators.isValidBarcode('ab#@!'), false);
+      expect(Validators.isValidBarcode('SPACE-01'), true);
     });
 
     test('تحويل الأرقام المصرية للصيغة الدولية', () {

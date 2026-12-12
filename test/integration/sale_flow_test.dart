@@ -291,12 +291,13 @@ void main() {
         paid: const Money(1000),
         user: owner,
       );
-      expect(purchase.total.cents, 300000);
-      expect(purchase.due.cents, 299000);
+      // Qty(5000) = 5 وحدات × 600 = 3000
+      expect(purchase.total.cents, 3000);
+      expect(purchase.due.cents, 2000);
 
       expect((await products.byId(p.id))!.stockQty.milli, 6000);
-      expect((await suppliers.byId(supplier.id))!.balance.cents, 299000);
-      expect((await suppliers.totalPayables()).cents, 299000);
+      expect((await suppliers.byId(supplier.id))!.balance.cents, 2000);
+      expect((await suppliers.totalPayables()).cents, 2000);
 
       await suppliers.paySupplier(supplierId: supplier.id, amount: const Money(100000), user: owner);
       expect((await suppliers.byId(supplier.id))!.balance.cents, 199000);

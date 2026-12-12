@@ -87,9 +87,9 @@ void main() {
         from: DateTime(2024, 5, 10),
         to: DateTime(2024, 5, 11),
       );
-      expect(stats.sales.cents, 8000);
+      expect(stats.sales.cents, 8000); // 10000 - 2000 مرتجع
       expect(stats.returns.cents, 2000);
-      expect(stats.cost.cents, 4800);
+      expect(stats.cost.cents, 4800); // 6000 - 1200 تكلفة مُعادة
       expect(stats.netProfit.cents, 3200);
     });
 

@@ -98,10 +98,13 @@ class Analytics {
       if (!inRange(inv.createdAt)) continue;
 
       if (inv.isReturn) {
-        returns += inv.total.cents;
-        cost -= inv.costTotal.cents; // إعادة التكلفة
-        discounts -= inv.discountTotal.cents;
-        tax -= inv.taxAmount.cents;
+        // المرتجع يُخزَّن بقيم سالبة؛ نستخدم القيمة المطلقة ثم نطرحها من الإجماليات.
+        final rTotal = inv.total.cents.abs();
+        final rCost = inv.costTotal.cents.abs();
+        returns += rTotal;
+        cost -= rCost; // إعادة التكلفة للمخزون
+        discounts -= inv.discountTotal.cents.abs();
+        tax -= inv.taxAmount.cents.abs();
         continue;
       }
 

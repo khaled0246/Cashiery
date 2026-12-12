@@ -136,17 +136,18 @@ void main() {
         paid: const Money(12000),
       );
       expect(t.total.cents, 2000);
-      expect(t.paid.cents, 2000);
-      expect(t.change.cents, 10000);
+      expect(t.paid.cents, 2000); // المسجَّل على الفاتورة = الإجمالي
+      expect(t.change.cents, 10000); // الباقي للعميل
       expect(t.due.cents, 0);
     });
 
     test('دفع أقل من الإجمالي → متبقي', () {
       final t = SaleCalculator.compute(
-        lines: [_line(_product(), qty: 4)],
-        paid: const Money(50000),
+        lines: [_line(_product(), qty: 4)], // 2000
+        paid: const Money(500),
       );
-      expect(t.due.cents, 150000);
+      expect(t.paid.cents, 500);
+      expect(t.due.cents, 1500);
       expect(t.hasDue, true);
     });
 
