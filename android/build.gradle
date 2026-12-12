@@ -14,6 +14,27 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// الإضافات تأتي بإعداداتها الخاصة (compileSdk قديم) — نوحّدها هنا:
+// - compileSdk 35 مطلوب لأن موارد بعض المكتبات (مثل printing) تستخدم
+//   سمات أندرويد حديثة (attr/lStar) لا تُحلّ مع SDK أقدم.
+// - NDK 27 هو الأعلى المطلوب من الإضافات (متوافق للخلف).
+def unifiedCompileSdk = 35
+def unifiedNdkVersion = "27.0.12077973"
+
+subprojects { sub ->
+    sub.afterEvaluate {
+        if (sub.hasProperty('android')) {
+            def ext = sub.android
+            try {
+                ext.compileSdk = unifiedCompileSdk
+            } catch (Exception ignored) {
+                ext.compileSdkVersion(unifiedCompileSdk)
+            }
+            ext.ndkVersion = unifiedNdkVersion
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
